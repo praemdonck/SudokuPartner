@@ -1,3 +1,4 @@
+import { debugLog, debugText } from './debug.js';
 import { SudokuMap } from './sudoku_map.js';
 import { Cell, CellMode } from './Cell.js';
 
@@ -73,7 +74,7 @@ class SudokuController {
 
     selectionFirstCellHander(cellId)
     {
-        console.log("selectionFirstCellHander " + cellId);
+        debugLog("selectionFirstCellHander " + cellId);
         this.deSelect = false;
         if (this.selectedCellsSet.size === 1 && this.selectedCellsSet.has(cellId)) {
             this.selectedCellsSet.clear();
@@ -201,21 +202,21 @@ class SudokuController {
             this.recordChange(() => this.handleNumberInput(buttonId));
         }
         else {
-            console.log("sudoku Controller Button clicked " + buttonId);
-            $("#logParagraph2").text("sudoku Controller Button clicked " + buttonId);
+            debugLog("sudoku Controller Button clicked " + buttonId);
+            debugText("#logParagraph2", "sudoku Controller Button clicked " + buttonId);
         }
     }
 
     // buttonClickCallback sample function. 
     // This function can be replaced by the user with a callback
     menuCallback = () => {
-        console.log("menuCallBack default handler");
-        $("#logParagraph2").text("menuCallBack default handler");
+        debugLog("menuCallBack default handler");
+        debugText("#logParagraph2", "menuCallBack default handler");
     }
 
     handleNumberInput(number) {
         number = parseInt(number);
-        console.log("handleInput number " + number);
+        debugLog("handleInput number " + number);
 
         const emptySelectedCells = new Set();
         this.selectedCellsSet.forEach(cell => {if (this.sudokuCells[cell].value === 0) emptySelectedCells.add(cell)});
@@ -410,7 +411,7 @@ class SudokuController {
         if (selectedCellsArray.length === 1 && this.sudokuCells[selectedCellsArray[0]].value != 0)
             selectedCellValue = this.sudokuCells[selectedCellsArray[0]].value;
 
-        console.log("selected Cells " + selectedCellsArray.toString() + " selectedCellValue " + selectedCellValue);
+        debugLog("selected Cells " + selectedCellsArray.toString() + " selectedCellValue " + selectedCellValue);
         // console.log("selectedCellsArray size " + selectedCellsArray.length);
         // console.log("selected Row " +    this.selectedRow);
         // console.log("selected Column " + this.selectedCol);

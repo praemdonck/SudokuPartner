@@ -113,5 +113,5 @@ To add a puzzle, type a name and its 81-digit string into the main menu and clic
 
 ## Debugging
 
-- The two paragraphs at the top of the page (`#logParagraph`, `#logParagraph2`) show the latest mouse/touch and button events.
+- Debug logging is off by default. Set `DEBUG = true` in `modules/debug.js`, or run `setDebug(true)` in the browser console, to turn it on. The console then logs input events, and two paragraphs at the top of the page (`#logParagraph`, `#logParagraph2`) show the latest mouse/touch and button events.
 - `main.js` puts the main objects on `window` (`sudokuController`, `sudokuBoard`, `sudokuButtons`, `mainMenu`, plus the `SB`/`SM` classes) so you can inspect them from the browser console.

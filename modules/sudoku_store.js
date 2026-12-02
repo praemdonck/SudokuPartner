@@ -28,7 +28,7 @@ class SudokuStore {
             if (Array.isArray(saved) && saved.length > 0)
                 return saved;
         } catch (e) {
-            console.log("Could not read saved sudokus: " + e);
+            console.warn("Could not read saved sudokus: " + e);
         }
         return [...DEFAULT_SUDOKUS];
     }

@@ -14,7 +14,7 @@ ES modules don't load from `file://`, so serve the folder over HTTP and open htt
 python -m http.server 8000
 ```
 
-Verify changes by loading the page in a browser. `main.js` puts `sudokuController`, `sudokuBoard`, `sudokuButtons`, `mainMenu`, `displayGame`, `displayMenu` and the `SB` (SudokuBoard) / `SM` (SudokuMap) classes on `window` for console inspection. `#logParagraph` / `#logParagraph2` at the top of the page show the latest input events.
+Verify changes by loading the page in a browser. `main.js` puts `setDebug`, `sudokuController`, `sudokuBoard`, `sudokuButtons`, `mainMenu`, `displayGame`, `displayMenu` and the `SB` (SudokuBoard) / `SM` (SudokuMap) classes on `window` for console inspection. Debug logging goes through `modules/debug.js` (`debugLog` for the console, `debugText` for the `#logParagraph` / `#logParagraph2` lines at the top of the page) and is off by default: set `DEBUG = true` there, or run `setDebug(true)` in the console. Use those helpers instead of bare `console.log`; real problems use `console.warn` so they always show.
 
 ## Architecture
 

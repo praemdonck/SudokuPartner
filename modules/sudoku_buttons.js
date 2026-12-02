@@ -1,3 +1,5 @@
+import { debugLog, debugText } from './debug.js';
+
 class SudokuButtons {
 
     constructor(width = 400) {
@@ -61,7 +63,7 @@ class SudokuButtons {
     // Highlights a toggle button (Select, Value, Notes) as switched on
     setButtonActive(button, active) {
         if (!this.buttonsMap.has(button)) {
-            console.log("Invalid button: " + button);
+            console.warn("Invalid button: " + button);
             return;
         }
         $(this.buttonsMap.get(button)).toggleClass("active", active);
@@ -69,7 +71,7 @@ class SudokuButtons {
 
     setButtonEnabled(button, enabled) {
         if (!this.buttonsMap.has(button)) {
-            console.log("Invalid button: " + button);
+            console.warn("Invalid button: " + button);
             return;
         }
         $(this.buttonsMap.get(button)).prop("disabled", !enabled);
@@ -102,8 +104,7 @@ class SudokuButtons {
         if (evt.which >= 37 && evt.which <= 40) {
             // console.log("Arrow Key pressed " + evt.key + " (" + evt.shiftKey + ")");
             // console.log("Arrow Key pressed foo1" + evt.key + " foo2 (" + evt.shiftKey + ")");
-            console.log("foo bar");
-            $("#logParagraph2").text("Arrow Key pressed " + evt.key + " (" + evt.shiftKey + ")");
+            debugText("#logParagraph2", "Arrow Key pressed " + evt.key + " (" + evt.shiftKey + ")");
             this.buttonClickHandler(evt.key);
         }
         else if (evt.which === 69) {  // e -> erase (8 is backspace)
@@ -144,8 +145,8 @@ class SudokuButtons {
     // buttonClickCallback sample function. 
     // This function can be replaced by the user with a callback
     buttonClickCallback = (buttonId) => {
-        console.log("Button clicked " + buttonId);
-        $("#logParagraph2").text("Button clicked " + buttonId);
+        debugLog("Button clicked " + buttonId);
+        debugText("#logParagraph2", "Button clicked " + buttonId);
     }
 }
 

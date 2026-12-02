@@ -1,6 +1,8 @@
+import { debugLog } from './debug.js';
+
 class SudokuMap {
     constructor () {
-        console.log("SudokuMap constructor called");
+        debugLog("SudokuMap constructor called");
     }
 
     // Return the row of cell

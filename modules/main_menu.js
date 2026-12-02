@@ -1,3 +1,4 @@
+import { debugLog, debugText } from './debug.js';
 import { SudokuStore } from './sudoku_store.js';
 
 class MainMenu {
@@ -33,8 +34,8 @@ class MainMenu {
 
         $(this.select).change(function() {
             const selectedDifficulty = $(this).val();
-            $("#logParagraph2").text("Selected difficulty:" + selectedDifficulty);
-            console.log("Selected difficulty:" + selectedDifficulty);
+            debugText("#logParagraph2", "Selected difficulty:" + selectedDifficulty);
+            debugLog("Selected difficulty:" + selectedDifficulty);
         });
 
         // Controls to save a new sudoku
@@ -133,15 +134,15 @@ class MainMenu {
 
     getSelectedSudoku() {
         const selectedSudoku = $(this.select).val();
-        console.log("Selected Sudoku: " + selectedSudoku);
+        debugLog("Selected Sudoku: " + selectedSudoku);
         return selectedSudoku;
     }
 
     // buttonClickCallback sample function. 
     // This function can be replaced by the user with a callback
     buttonClickCallback = (buttonId) => {
-        console.log("Button clicked " + buttonId);
-        $("#logParagraph2").text("Button clicked " + buttonId);
+        debugLog("Button clicked " + buttonId);
+        debugText("#logParagraph2", "Button clicked " + buttonId);
     }
 }
 

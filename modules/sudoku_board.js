@@ -1,3 +1,5 @@
+import { debugLog, debugText } from './debug.js';
+
 class SudokuBoard {
     mainBorderWidth = 3;
     boxBorderWidth = 3;
@@ -112,10 +114,10 @@ class SudokuBoard {
         // Get the cell under the mouse
         const x = evt.touches[0].clientX;
         const y = evt.touches[0].clientY;
-        console.log("touchHandler (" + evt.type + "): x " + x + ", y " + y);
+        debugLog("touchHandler (" + evt.type + "): x " + x + ", y " + y);
         
         const onCell = this.getCellId(x, y);
-        $("#logParagraph").text("touchHandler (" + evt.type + "): x " + x + ", y " + y + ", cell " + onCell);
+        debugText("#logParagraph", "touchHandler (" + evt.type + "): x " + x + ", y " + y + ", cell " + onCell);
 
         if (onCell === undefined)
             return
@@ -152,7 +154,7 @@ class SudokuBoard {
         if (onCell === undefined)
             return
 
-        $("#logParagraph").text("mouseHandler (" + evt.type + "): x " + x + ", y " + y + ", cell " + onCell);
+        debugText("#logParagraph", "mouseHandler (" + evt.type + "): x " + x + ", y " + y + ", cell " + onCell);
 
         if (evt.type === 'mousedown')
         {
@@ -179,21 +181,21 @@ class SudokuBoard {
     // selectionFirstCell sample function. 
     // This function can be replaced by the user with a callback
     selectionFirstCell = (cell) => {
-        console.log("First cell selected: " + cell);
-        $("#logParagraph2").text("First cell selected: " + cell);
+        debugLog("First cell selected: " + cell);
+        debugText("#logParagraph2", "First cell selected: " + cell);
     }
 
     // selectionNextCell sample function. 
     // This function can be replaced by the user with a callback
     selectionNextCell = (cell) => {
-        console.log("Next cell selected: " + cell);
-        $("#logParagraph2").text("Next cell selected: " + cell);
+        debugLog("Next cell selected: " + cell);
+        debugText("#logParagraph2", "Next cell selected: " + cell);
     }
 
 
     setCellValue(cell, value) {
         if (cell < 0 || cell > 80) {
-            console.log("Invalid cell number: " + cell);
+            console.warn("Invalid cell number: " + cell);
             return;
         }
         this.cellsArray[cell].empty();
@@ -203,7 +205,7 @@ class SudokuBoard {
 
     setCellBackgroundColor(cell, color) {
         if (cell < 0 || cell > 80) {
-            console.log("Invalid cell number: " + cell);
+            console.warn("Invalid cell number: " + cell);
             return;
         }
         $(this.cellsArray[cell]).css("background-color", color);
@@ -218,7 +220,7 @@ class SudokuBoard {
     setCellNotes(cell, notes1, notes2)
     {
         if (cell < 0 || cell > 80) {
-            console.log("Invalid cell number: " + cell);
+            console.warn("Invalid cell number: " + cell);
             return;
         }
 

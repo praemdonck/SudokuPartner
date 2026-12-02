@@ -1,3 +1,4 @@
+import { DEBUG, setDebug, debugLog, debugText } from './modules/debug.js';
 import { SudokuBoard } from './modules/sudoku_board.js';
 import { SudokuButtons } from './modules/sudoku_buttons.js';
 import { SudokuController } from './modules/sudoku_controller.js';
@@ -6,6 +7,8 @@ import { MainMenu } from './modules/main_menu.js';
 import { SudokuMap } from './modules/sudoku_map.js';
 
 $(document).ready(function(){
+
+    setDebug(DEBUG);
 
     const sudokuBoard = new SudokuBoard(400);
     const sudokuButtons = new SudokuButtons();
@@ -28,16 +31,16 @@ $(document).ready(function(){
     sudokuController.menuCallback = displayMenu;
 
     mainMenu.buttonClickCallback = (buttonId) => {
-        console.log("Button clicked (main.js) " + buttonId);
-        $("#logParagraph2").text("Button clicked (main.js) " + buttonId);
+        debugLog("Button clicked (main.js) " + buttonId);
+        debugText("#logParagraph2", "Button clicked (main.js) " + buttonId);
         if (buttonId === "start")
         {
-            $("#logParagraph2").text("Button clicked (main.js) " + buttonId);
+            debugText("#logParagraph2", "Button clicked (main.js) " + buttonId);
             displayGame();
         }
         if (buttonId === "load")
         {
-            $("#logParagraph2").text("Button clicked (main.js) " + buttonId);
+            debugText("#logParagraph2", "Button clicked (main.js) " + buttonId);
             sudokuController.loadGame(mainMenu.getSelectedSudoku())
         }
     }
@@ -99,6 +102,7 @@ $(document).ready(function(){
     $(window).on("resize", fitGameToWindow);
 
 
+    window.setDebug = setDebug;
     window.displayGame = displayGame;
     window.displayMenu = displayMenu;
     window.sudokuBoard = sudokuBoard;
