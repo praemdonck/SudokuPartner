@@ -148,7 +148,13 @@ class SudokuController {
                 }
                 break;
             case "erase":
-                this.recordChange(() => this.deleteCells(this.selectedCellsSet));
+                // In a notes mode, erase only that note type; in Value mode, everything
+                if (this.entryMode === "NOTES1")
+                    this.recordChange(() => this.clearNotes(this.selectedCellsSet, "notes1"));
+                else if (this.entryMode === "NOTES2")
+                    this.recordChange(() => this.clearNotes(this.selectedCellsSet, "notes2"));
+                else
+                    this.recordChange(() => this.deleteCells(this.selectedCellsSet));
                 this.updateBoard();
                 break;
             case "x":
@@ -168,12 +174,6 @@ class SudokuController {
                     this.sudokuButtons.setButtonActive("notes1", true);
                     this.sudokuButtons.setButtonActive("notes2", false);
                 }
-                for (const cell of this.selectedCellsSet) {
-                    if (this.sudokuCells[cell].cellMode === CellMode.NOTES_2) {
-                        this.sudokuCells[cell].cellMode = CellMode.NOTES_1;
-                    }
-                }
-                this.updateBoard();
                 break;
             case "notes2":
                 this.entryMode = "NOTES2";
@@ -182,12 +182,6 @@ class SudokuController {
                     this.sudokuButtons.setButtonActive("notes1", false);
                     this.sudokuButtons.setButtonActive("notes2", true);
                 }
-                for (const cell of this.selectedCellsSet) {
-                    if (this.sudokuCells[cell].cellMode === CellMode.NOTES_1) {
-                        this.sudokuCells[cell].cellMode = CellMode.NOTES_2;
-                    }
-                }
-                this.updateBoard();
                 break;
             case "undo":
                 this.undo();
@@ -222,43 +216,36 @@ class SudokuController {
     handleNumberInput(number) {
         number = parseInt(number);
         console.log("handleInput number " + number);
-        const clearNote = this.isNoteInAllSelectedCells(number);
 
         const emptySelectedCells = new Set();
-        
         this.selectedCellsSet.forEach(cell => {if (this.sudokuCells[cell].value === 0) emptySelectedCells.add(cell)});
 
+        // Notes 1 and Notes 2 are separate sets, so a cell can have both.
+        // Several cells selected in Value mode toggle Notes 1.
+        let notesKey = undefined;
         switch (this.entryMode) {
             case "NORMAL":
                 if (this.selectedCellsSet.size === 1) {
                     const cellIndex = Array.from(this.selectedCellsSet)[0];
-
-                    if (this.sudokuCells[cellIndex].cellMode !== CellMode.STARTING_CELL) {
-                        const cells = [cellIndex];
-                        this.setValue(cells, number);
-                    }
+                    if (this.sudokuCells[cellIndex].cellMode !== CellMode.STARTING_CELL)
+                        this.setValue([cellIndex], number);
                 } else {
-                    if (clearNote) {
-                        this.removeNote(emptySelectedCells, number);
-                    } else {
-                        this.addNoteKeepMode(emptySelectedCells, number);
-                    }
+                    notesKey = "notes1";
                 }
                 break;
             case "NOTES1":
-                if (clearNote) {
-                    this.removeNote(emptySelectedCells, number);
-                } else {
-                    this.addNote_1(emptySelectedCells, number);
-                }
+                notesKey = "notes1";
                 break;
             case "NOTES2":
-                if (clearNote) {
-                    this.removeNote(emptySelectedCells, number);
-                } else {
-                    this.addNote_2(emptySelectedCells, number);
-                }
+                notesKey = "notes2";
                 break;
+        }
+
+        if (notesKey !== undefined) {
+            if (this.isNoteInAllSelectedCells(number, notesKey))
+                this.removeNote(emptySelectedCells, number, notesKey);
+            else
+                this.addNote(emptySelectedCells, number, notesKey);
         }
         this.updateBoard();
     }
@@ -269,24 +256,32 @@ class SudokuController {
     // Copy of the parts of a cell that the player can change
     getCellState(cellIndex) {
         const cell = this.sudokuCells[cellIndex];
-        return {value: cell.value, cellMode: cell.cellMode, notes: new Set(cell.notes)};
+        return {value: cell.value, cellMode: cell.cellMode,
+                notes1: new Set(cell.notes1), notes2: new Set(cell.notes2)};
     }
 
     setCellState(cellIndex, state) {
         const cell = this.sudokuCells[cellIndex];
         cell.value = state.value;
         cell.cellMode = state.cellMode;
-        cell.notes = new Set(state.notes);
+        cell.notes1 = new Set(state.notes1);
+        cell.notes2 = new Set(state.notes2);
     }
 
-    static sameCellState(a, b) {
-        if (a.value !== b.value || a.cellMode !== b.cellMode || a.notes.size !== b.notes.size)
+    static sameSet(a, b) {
+        if (a.size !== b.size)
             return false;
-        for (const note of a.notes) {
-            if (!b.notes.has(note))
+        for (const item of a) {
+            if (!b.has(item))
                 return false;
         }
         return true;
+    }
+
+    static sameCellState(a, b) {
+        return a.value === b.value && a.cellMode === b.cellMode &&
+               SudokuController.sameSet(a.notes1, b.notes1) &&
+               SudokuController.sameSet(a.notes2, b.notes2);
     }
 
     // Runs action (which changes cells) and saves the cells it changed as
@@ -345,61 +340,62 @@ class SudokuController {
 
     setValue(cells, value) {
         cells.forEach(cellIndex => {
-            this.sudokuCells[cellIndex].value = value;
-            this.sudokuCells[cellIndex].notes.clear();
-            this.sudokuCells[cellIndex].cellMode = CellMode.SET;
+            const cell = this.sudokuCells[cellIndex];
+            cell.value = value;
+            cell.notes1.clear();
+            cell.notes2.clear();
+            cell.cellMode = CellMode.SET;
         });
     }
 
-    removeNote(cells, number) {
+    // notesKey is "notes1" or "notes2"
+    addNote(cells, number, notesKey) {
         cells.forEach(cellIndex => {
-            this.sudokuCells[cellIndex].notes.delete(number);
+            const cell = this.sudokuCells[cellIndex];
+            cell[notesKey].add(number);
+            cell.cellMode = CellMode.NOTES;
         });
     }
 
-    addNoteKeepMode(cells, number) {
+    removeNote(cells, number, notesKey) {
         cells.forEach(cellIndex => {
-            this.sudokuCells[cellIndex].notes.add(number);
-            if (this.sudokuCells[cellIndex].cellMode !== CellMode.NOTES_2)
-                this.sudokuCells[cellIndex].cellMode = CellMode.NOTES_1;
-        });
-    }
-
-    addNote_1(cells, number) {
-        cells.forEach(cellIndex => {
-            this.sudokuCells[cellIndex].notes.add(number);
-            this.sudokuCells[cellIndex].cellMode = CellMode.NOTES_1;
-        });
-    }
-
-    addNote_2(cells, number) {
-        cells.forEach(cellIndex => {
-            this.sudokuCells[cellIndex].notes.add(number);
-            this.sudokuCells[cellIndex].cellMode = CellMode.NOTES_2;
+            const cell = this.sudokuCells[cellIndex];
+            cell[notesKey].delete(number);
+            if (cell.notes1.size === 0 && cell.notes2.size === 0)
+                cell.cellMode = CellMode.EMPTY;
         });
     }
 
     deleteCells(cells) {
         cells.forEach(cellIndex => {
-            if (this.sudokuCells[cellIndex].cellMode != CellMode.STARTING_CELL) {
-                this.sudokuCells[cellIndex].value = 0;
-                this.sudokuCells[cellIndex].notes.clear();
-                this.sudokuCells[cellIndex].cellMode = CellMode.EMPTY;
+            const cell = this.sudokuCells[cellIndex];
+            if (cell.cellMode != CellMode.STARTING_CELL) {
+                cell.value = 0;
+                cell.notes1.clear();
+                cell.notes2.clear();
+                cell.cellMode = CellMode.EMPTY;
             }
         });
     }
 
-    setNotesMode(cells, notesMode) {
+    // Removes all notes of one type ("notes1" or "notes2"), leaving values
+    // and the other note type alone
+    clearNotes(cells, notesKey) {
         cells.forEach(cellIndex => {
-            this.sudokuCells[cellIndex].cellMode = notesMode;
+            const cell = this.sudokuCells[cellIndex];
+            if (cell.cellMode !== CellMode.NOTES)
+                return;
+            cell[notesKey].clear();
+            if (cell.notes1.size === 0 && cell.notes2.size === 0)
+                cell.cellMode = CellMode.EMPTY;
         });
     }
 
-    isNoteInAllSelectedCells(number)
+    isNoteInAllSelectedCells(number, notesKey)
     {
         for (const cell of this.selectedCellsSet) {
             if (this.sudokuCells[cell].value === 0 &&
-                !this.sudokuCells[cell].notes.has(number))
+                !this.sudokuCells[cell][notesKey].has(number))
                 return false;
         }
         return true;
@@ -457,9 +453,9 @@ class SudokuController {
             else if (this.sudokuCells[cell].value === selectedCellValue) {
                 this.sudokuBoard.setCellBackgroundColor(cell, this.constructor.SAME_VALUE_COLOR);
             }
-            else if ((this.sudokuCells[cell].cellMode === CellMode.NOTES_1 ||
-                      this.sudokuCells[cell].cellMode === CellMode.NOTES_2) && 
-                      this.sudokuCells[cell].notes.has(selectedCellValue)) {
+            else if (this.sudokuCells[cell].cellMode === CellMode.NOTES &&
+                     (this.sudokuCells[cell].notes1.has(selectedCellValue) ||
+                      this.sudokuCells[cell].notes2.has(selectedCellValue))) {
                 this.sudokuBoard.setCellBackgroundColor(cell, this.constructor.SAME_VALUE_NOTE_COLOR);
             }
             else if (SudokuMap.cellRow(cell) === selectedRow ||
@@ -478,12 +474,9 @@ class SudokuController {
                 const value = this.sudokuCells[cell].value === 0 ? "" : this.sudokuCells[cell].value;
                 this.sudokuBoard.setCellValue(cell, value);  
             }
-            else if (this.sudokuCells[cell].cellMode === CellMode.NOTES_1) {
-                this.sudokuBoard.setCellNotesType1(cell, this.sudokuCells[cell].notes);
-            }   
-            else if (this.sudokuCells[cell].cellMode === CellMode.NOTES_2) {
-                this.sudokuBoard.setCellNotesType2(cell, this.sudokuCells[cell].notes);
-            }   
+            else if (this.sudokuCells[cell].cellMode === CellMode.NOTES) {
+                this.sudokuBoard.setCellNotes(cell, this.sudokuCells[cell].notes1, this.sudokuCells[cell].notes2);
+            }
         }
     }
     loadGame(sudokuString)
@@ -499,7 +492,8 @@ class SudokuController {
             // let cellValue = this.sudokuSolution[i];
 
             this.sudokuCells[i].value = cellValue;
-            this.sudokuCells[i].notes.clear();
+            this.sudokuCells[i].notes1.clear();
+            this.sudokuCells[i].notes2.clear();
             this.sudokuCells[i].cellMode = cellValue === 0 ? CellMode.EMPTY : CellMode.STARTING_CELL;
             // this.sudokuBoard.setCellValue(i, cellValue);
         }

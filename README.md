@@ -42,11 +42,15 @@ The board highlights the selected cells, their row, column and box, and any othe
 
 | Mode | What a number does |
 |------|--------------------|
-| **Value** (default) | With one cell selected, sets its value. With several selected, toggles that number as a note in the empty ones. |
-| **Notes 1** | Toggles a note, shown as a 3×3 grid of small digits inside the cell. |
-| **Notes 2** | Toggles a note, shown as a single line of digits (e.g. `1479`). |
+| **Value** (default) | With one cell selected, sets its value. With several selected, toggles that number as a Notes 1 note in the empty ones. |
+| **Notes 1** | Toggles a note, shown as small digits in sorted order: the first three on the top row, the next three on the bottom row, and the middle row only once there are more than six. |
+| **Notes 2** | Toggles a note, shown as a single line of digits (e.g. `1479`) in the middle of the cell. |
 
-If every selected empty cell already has the note, pressing the number removes it from all of them. Otherwise it adds it to all of them. Starting (given) cells can't be changed.
+Notes 1 and Notes 2 are kept separately, so a cell can have both. Switching mode doesn't change existing notes. In a cell with both, the Notes 2 line stays in the middle in bold teal, and the Notes 1 digits are split between the top and bottom rows.
+
+If every selected empty cell already has the note (of the current mode's type), pressing the number removes it from all of them. Otherwise it adds it to all of them. Starting (given) cells can't be changed.
+
+**Erase** (or `E`) depends on the mode. In **Value** mode it clears everything in the selected cells: values and both note types. In **Notes 1** or **Notes 2** mode it clears only that type of note and leaves values and the other note type alone.
 
 ### Undo and redo
 

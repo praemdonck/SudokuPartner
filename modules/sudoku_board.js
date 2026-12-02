@@ -209,64 +209,90 @@ class SudokuBoard {
         $(this.cellsArray[cell]).css("background-color", color);
     }
     
-    // Set notes in a 9x9 grid format
-    setCellNotesType1(cell, notesSet)
+    // Draws a cell's notes in three rows.
+    // notes2 is a single line (e.g. "1479") in the middle row.
+    // notes1 digits go in sorted order into the top row, then the bottom row
+    // (3 each), and only use the middle row when there are more than 6.
+    // When the cell also has notes2, all notes1 digits are split between the
+    // top and bottom rows so the middle stays free for the notes2 line.
+    setCellNotes(cell, notes1, notes2)
     {
         if (cell < 0 || cell > 80) {
             console.log("Invalid cell number: " + cell);
             return;
         }
-        
-        this.cellsArray[cell].empty();
-        
-        let notes = ["", "", "", "", "", "", "", "", ""];
-        for (const note of notesSet) 
-            if (note >=1 && note <= 9)
-                notes[note-1] = note;
+
+        const cellDiv = this.cellsArray[cell];
+        cellDiv.empty();
+        $(cellDiv).css("font-size", "");
 
         const padding = 3;
+        const inner = cellDiv.width() - 2 * padding;
+        const rowHeight = inner / 3;
+        const digits1 = Array.from(notes1).toSorted();
+        const line = Array.from(notes2).toSorted().join('');
 
-        const noteWidth  = (this.cellsArray[cell].width() - 2*padding) / 3;
-        const noteHeight = (this.cellsArray[cell].width() - 2*padding) / 3;
+        let rows;   // [top, middle, bottom]
+        if (notes2.size > 0) {
+            const half = Math.ceil(digits1.length / 2);
+            rows = [digits1.slice(0, half), [], digits1.slice(half)];
+        } else {
+            rows = [digits1.slice(0, 3), digits1.slice(6), digits1.slice(3, 6)];
+        }
 
-        for (let i = 0; i < 3; i++) {
-            for (let j = 0; j < 3; j++) {
-                const note = $("<div></div>").text(notes[i*3+j]);
-                $(note).css("height", noteHeight);
-                $(note).css("width", noteWidth);
-                $(note).css("position", "absolute");
-                $(note).css("top",  (i * noteHeight + padding));
-                $(note).css("left", (j * noteWidth + padding));
-                $(note).addClass("noteType1");
-                $(this.cellsArray[cell]).append(note);
-            }
+        rows.forEach((digits, r) =>
+            this.drawNotesRow(cellDiv, digits, padding + r * rowHeight, padding, inner, rowHeight));
+
+        if (notes2.size > 0) {
+            // Alone it may use the whole cell height; next to notes1 only the middle row
+            const height = notes1.size > 0 ? rowHeight : inner;
+            this.drawNotesLine(cellDiv, line, padding + (inner - height) / 2, padding, inner, height,
+                               notes1.size > 0);
         }
     }
 
-    // Set notes in a single line format
-    setCellNotesType2(cell, notesSet)
+    // One row of notes1 digits, in 3 slots (more if the row has more digits)
+    drawNotesRow(cellDiv, digits, top, left, width, height)
     {
-        if (cell < 0 || cell > 80) {
-            console.log("Invalid cell number: " + cell);
-            return;
-        }
-        
-        this.cellsArray[cell].empty();
+        const slots = Math.max(3, digits.length);
+        const slotWidth = width / slots;
+        // .noteType1 sets the normal size; shrink it when the row holds more than 3
+        const fontSize = slots > 3 ? Math.min(height * 0.9, slotWidth * 1.3) : undefined;
 
-        const notes = Array.from(notesSet).toSorted().join('');
+        digits.forEach((digit, i) => {
+            const note = $("<div></div>").text(digit).addClass("noteType1");
+            $(note).css({
+                position: "absolute",
+                height: height,
+                width:  slotWidth,
+                top:  top,
+                left: left + i * slotWidth,
+            });
+            if (fontSize !== undefined)
+                $(note).css("font-size", fontSize + "px");
+            $(cellDiv).append(note);
+        });
+    }
 
-        const cellWidth = this.cellsArray[cell].width();
+    // Single line of note digits, shrunk to fit the given area
+    drawNotesLine(cellDiv, text, top, left, width, height, combined)
+    {
         // 15px on a 400px board, scaled with the cell size
-        let fontSize = 15 * cellWidth / (400 / 9);
-        if (fontSize * 0.65 * notes.length > cellWidth)
-        {
-            fontSize = cellWidth / notes.length / 0.65
-        }
+        let fontSize = 15 * cellDiv.width() / (400 / 9);
+        fontSize = Math.min(fontSize, width / text.length / 0.6, height * 0.95);
 
-        $(this.cellsArray[cell]).text(notes);
-        $(this.cellsArray[cell]).css("font-size", fontSize + "px");
-        // cellsArray[cell].style.fontSize=fontSize + "px"
-        // cellsArray[cell].innerHTML=candidates
+        const note = $("<div></div>").text(text).addClass("noteType2");
+        if (combined)
+            $(note).addClass("noteType2-combined");
+        $(note).css({
+            position: "absolute",
+            top: top,
+            left: left,
+            width: width,
+            height: height,
+            "font-size": fontSize + "px",
+        });
+        $(cellDiv).append(note);
     }
 };
     

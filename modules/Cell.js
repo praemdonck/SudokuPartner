@@ -2,8 +2,7 @@ const CellMode = {
     EMPTY: 'EMPTY',
     STARTING_CELL: 'STARTING_CELL',
     SET: 'SET',
-    NOTES_1: 'NOTES_1',
-    NOTES_2: 'NOTES_2'
+    NOTES: 'NOTES'          // empty cell with notes1 and/or notes2
 };
 
 class Cell {
@@ -12,7 +11,8 @@ class Cell {
         this.col = col;
         this.value = value;
         this.cellMode = cellMode;
-        this.notes = new Set();
+        this.notes1 = new Set();   // shown as a 3x3 grid (Notes 1)
+        this.notes2 = new Set();   // shown as a single line (Notes 2)
     }
 }
 

@@ -20,6 +20,21 @@
     justify-content: center;
 }
 
+.noteType2 {
+    line-height: 1;
+    font-family: arial;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+}
+
+/* Notes 2 line under a Notes 1 grid: colored to tell the two apart */
+.noteType2-combined {
+    color: #179583;
+    font-weight: bold;
+}
+
 /* ---- Menus and buttons ----
    Colors match the cell highlights in sudoku_controller.js:
    #21bca7 selected cell, #84c0bb same value, #bae9e5 selected row/column/box. */
