@@ -25,6 +25,7 @@ Verify changes by loading the page in a browser. `main.js` puts `setDebug`, `sud
 - **`SudokuMap`** holds static index helpers (cells numbered 0–80 row-major, converted to row/column/box) and the backtracking solver `solveSudoku()`. It solves the array in place and returns `-1` on success or `-2` if unsolvable. `loadGame()` runs the solver so wrong entries can be shown in red.
 - **`SudokuStore`** (`modules/sudoku_store.js`) keeps the saved-puzzle list in `localStorage` under `sudoku.savedGames` and falls back to built-in puzzles when that key is missing or corrupt. `MainMenu` uses it for the puzzle dropdown and the Save Sudoku form.
 - Puzzles are 81-character digit strings, row by row, `0` = empty.
+- **Installable web app (PWA):** `manifest.webmanifest` (name, theme colors, icons in `icons/`) plus `service-worker.js`, registered at the top of `main.js`. The service worker is network first: online requests always hit the server and refresh the cache, and the cache is used only when offline, so development reloads aren't stale. When adding a file the game loads, add it to `APP_FILES` in `service-worker.js` and bump `CACHE_NAME`.
 
 ## Notes
 

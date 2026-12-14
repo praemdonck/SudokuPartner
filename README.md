@@ -16,7 +16,21 @@ npx serve .
 
 Then open <http://localhost:8000>. The VS Code **Live Server** extension works too.
 
-jQuery 3.7.1 is loaded from the Google CDN, so you need an internet connection.
+jQuery 3.7.1 is loaded from the Google CDN, so the first visit needs an internet connection. After that the service worker has a copy (see below).
+
+## Installing as an app
+
+Sudoku is a Progressive Web App (PWA): it has a web app manifest, icons and a service worker, so browsers can install it like a native app, and it works offline.
+
+- **Desktop Chrome / Edge:** open the page and click the install icon in the address bar (or *⋮ → Cast, save and share → Install page as app*).
+- **Android Chrome:** *⋮ → Add to Home screen* (or *Install app*).
+- **iPhone / iPad Safari:** *Share → Add to Home Screen*.
+
+The installed app opens in its own window without browser bars.
+
+Browsers only allow service workers, and so installing, on `https://` sites or on `localhost`. To install it on a phone, host the folder somewhere with HTTPS (GitHub Pages works). Opening your computer's IP address over plain `http://` won't offer the install option.
+
+**Offline and updates.** The service worker (`service-worker.js`) saves every file it serves. When the network is available it always fetches the latest version first, so a normal reload picks up code changes. Without a network it uses the saved copies. If you add a new file the game needs, add it to `APP_FILES` in `service-worker.js` and bump `CACHE_NAME` (e.g. `sudoku-v2`) so it's available offline from the first visit.
 
 ## How to play
 
@@ -77,9 +91,12 @@ The **X** and **Color** buttons are placeholders and don't do anything yet.
 ## Project structure
 
 ```
-index.html                 Page shell; loads jQuery and main.js
+index.html                 Page shell; loads jQuery and main.js, links the manifest and icons
+manifest.webmanifest       Web app manifest: name, colors, icons (makes the app installable)
+service-worker.js          Caches the app files so it starts and runs offline
+icons/                     App icons (192 and 512 px, Apple touch icon, favicon)
 styles.css                 Cell, note, menu and button styling (teal theme)
-main.js                    Entry point: creates the components, wires callbacks, switches views
+main.js                    Entry point: registers the service worker, creates the components, wires callbacks, switches views
 modules/
   main_menu.js             MainMenu: Start/Load buttons, puzzle dropdown, Save Sudoku form
   sudoku_store.js          SudokuStore: saved puzzle list in localStorage, plus the built-in puzzles
@@ -88,6 +105,7 @@ modules/
   sudoku_controller.js     SudokuController: game state, input modes, highlighting
   sudoku_map.js            SudokuMap: grid index helpers and a backtracking solver
   Cell.js                  Cell model and the CellMode enum
+  debug.js                 Debug logging switch (off by default)
   canvas.js, square.js     Leftover module-learning examples, not used by the game
 ```
 

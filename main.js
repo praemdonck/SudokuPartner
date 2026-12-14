@@ -6,6 +6,13 @@ import { MainMenu } from './modules/main_menu.js';
 
 import { SudokuMap } from './modules/sudoku_map.js';
 
+// Service worker for installing the app and playing offline.
+// Browsers only allow it over https or on localhost.
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("service-worker.js")
+        .catch((e) => console.warn("Service worker registration failed: " + e));
+}
+
 $(document).ready(function(){
 
     setDebug(DEBUG);
