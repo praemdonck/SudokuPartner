@@ -7,7 +7,7 @@
 // Add new files to APP_FILES so they are available offline from the first
 // visit, and bump CACHE_NAME when that list changes.
 
-const CACHE_NAME = "sudoku-v1";
+const CACHE_NAME = "sudoku-v2";
 
 const APP_FILES = [
     "./",
@@ -17,6 +17,7 @@ const APP_FILES = [
     "./manifest.webmanifest",
     "./modules/Cell.js",
     "./modules/debug.js",
+    "./modules/icons.js",
     "./modules/main_menu.js",
     "./modules/sudoku_board.js",
     "./modules/sudoku_buttons.js",
@@ -34,7 +35,7 @@ const APP_FILES = [
 self.addEventListener("install", (event) => {
     event.waitUntil(
         caches.open(CACHE_NAME)
-            .then((cache) => cache.addAll(APP_FILES))
+            .then((cache) => cache.addAll(APP_FILES.map((url) => new Request(url, {cache: "reload"}))))
             .then(() => self.skipWaiting())
     );
 });
@@ -54,8 +55,12 @@ self.addEventListener("fetch", (event) => {
     if (event.request.method !== "GET")
         return;
 
+    // "no-cache" asks the server whether our own files changed. Without it the
+    // browser's HTTP cache may answer, mixing old and new files after an update.
+    const ownFile = new URL(event.request.url).origin === self.location.origin;
+
     event.respondWith(
-        fetch(event.request)
+        fetch(event.request, ownFile ? {cache: "no-cache"} : {})
             .then((response) => {
                 if (response.ok) {
                     const copy = response.clone();

@@ -42,6 +42,7 @@
 :root {
   --accent: #21bca7;
   --accent-dark: #179583;
+  --accent-deep: #127d6e;
   --accent-mid: #84c0bb;
   --accent-light: #bae9e5;
   --accent-faint: #eef9f7;
@@ -150,9 +151,12 @@ body {
   transition: background-color 0.12s, border-color 0.12s, color 0.12s;
 }
 
-.btn:hover:not(:disabled) {
-  background: var(--accent-light);
-  border-color: var(--accent-mid);
+/* Not on touch screens, where the last tapped button would stay highlighted */
+@media (hover: hover) {
+  .btn:hover:not(:disabled) {
+    background: var(--accent-light);
+    border-color: var(--accent-mid);
+  }
 }
 
 .btn:active:not(:disabled) {
@@ -197,39 +201,85 @@ body {
   font-size: 17px;
 }
 
-/* Game buttons panel */
+/* Game buttons panel: rows of four buttons (5 columns each), where Erase
+   takes two places, and a last row of five (4 columns each) */
 .buttons-panel {
-  gap: 8px;
-}
-
-.btn-row {
-  display: flex;
+  grid-template-columns: repeat(20, 1fr);
+  grid-auto-rows: minmax(40px, 1fr);
   gap: 6px;
 }
 
-.btn-row > .btn {
-  flex: 1;
-  padding-left: 4px;
-  padding-right: 4px;
+.buttons-panel > .btn {
+  grid-column: span 5;
+  min-width: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
 }
 
-.btn-menu {
-  color: var(--accent-dark);
-  background: #fff;
-  border-color: var(--accent-mid);
+.buttons-panel > .btn-erase {
+  grid-column: span 10;
 }
 
-.num-row {
-  margin-top: 4px;
+.buttons-panel > .btn-fifth {
+  grid-column: span 4;
 }
 
+/* --btn-size is set by SudokuButtons.resize() */
+.btn-icon > svg {
+  width: calc(var(--btn-size, 40px) * 0.62);
+  height: calc(var(--btn-size, 40px) * 0.62);
+}
+
+.btn-icon:not(.active) {
+  color: var(--accent-deep);
+}
+
+/* Solid keys: numbers and Erase */
+.buttons-panel > .btn-num,
+.buttons-panel > .btn-erase {
+  color: #fff;
+  background: var(--accent-deep);
+  border-color: var(--accent-deep);
+}
+
+@media (hover: hover) {
+  .buttons-panel > .btn-num:hover,
+  .buttons-panel > .btn-erase:hover {
+    background: var(--accent-dark);
+    border-color: var(--accent-dark);
+  }
+}
+
+.buttons-panel > .btn-num:active,
+.buttons-panel > .btn-erase:active {
+  background: var(--accent);
+}
+
+/* The numbers look like what the entry mode writes in a cell.
+   Value: large. Notes 2: small and centered. Notes 1: small, spread to the
+   left, middle and right of the keys. */
 .btn-num {
-  padding: 8px 0;
-  font-size: 20px;
-  font-weight: 600;
-  color: var(--accent-dark);
-  background: #fff;
-  border-color: var(--accent-mid);
+  font-size: calc(var(--btn-size, 40px) * 0.56);
+  font-weight: 700;
+}
+
+.buttons-panel:not([data-mode="value"]) > .btn-num {
+  font-size: calc(var(--btn-size, 40px) * 0.36);
+  font-weight: 500;
+}
+
+/* Every row has three numbers and a mode button, so columns repeat every 4 */
+[data-mode="notes1"] > .btn-num:nth-child(4n + 1) {
+  justify-content: flex-start;
+  padding-left: 10%;
+}
+
+[data-mode="notes1"] > .btn-num:nth-child(4n + 3) {
+  justify-content: flex-end;
+  padding-right: 10%;
 }
 
 /* Game view: buttons to the right of the board in landscape,
@@ -237,7 +287,8 @@ body {
 .game-area {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  width: fit-content;
 }
 
 .game-area > .buttons-panel {
@@ -247,6 +298,7 @@ body {
 @media (orientation: landscape) {
   .game-area {
     flex-direction: row;
+    align-items: flex-start;
   }
 
   .game-area > .buttons-panel {
@@ -276,23 +328,11 @@ body {
   }
 
   .game-area {
-    align-items: center;
-  }
-}
-
-@media (pointer: coarse) and (orientation: landscape) {
-  .game-area {
-    align-items: flex-start;
+    width: auto;
     justify-content: center;
   }
 
-  /* The panel is narrow here, so put the numbers on two rows */
   .buttons-panel {
-    grid-template-rows: 1fr 1fr 1fr 2fr;
-  }
-
-  .num-row {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    padding: 8px;
   }
 }

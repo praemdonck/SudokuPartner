@@ -23,7 +23,7 @@ class SudokuController {
 
         this.entryMode = "NORMAL"; // NORMAL, NOTES1, NOTES2 
         if (sudokuButtons) {
-            this.sudokuButtons.setButtonActive("value", true);
+            this.sudokuButtons.setEntryMode("value");
         }
 
         this.sudokuCells = Array.from({ length: 9 * 9 }, (v, i) => new Cell(
@@ -163,25 +163,19 @@ class SudokuController {
             case "value":
                 this.entryMode = "NORMAL";
                 if (this.sudokuButtons) {
-                    this.sudokuButtons.setButtonActive("value", true);
-                    this.sudokuButtons.setButtonActive("notes1", false);
-                    this.sudokuButtons.setButtonActive("notes2", false);
+                    this.sudokuButtons.setEntryMode("value");
                 }
                 break;
             case "notes1":
                 this.entryMode = "NOTES1";
                 if (this.sudokuButtons) {
-                    this.sudokuButtons.setButtonActive("value", false);
-                    this.sudokuButtons.setButtonActive("notes1", true);
-                    this.sudokuButtons.setButtonActive("notes2", false);
+                    this.sudokuButtons.setEntryMode("notes1");
                 }
                 break;
             case "notes2":
                 this.entryMode = "NOTES2";
                 if (this.sudokuButtons) {
-                    this.sudokuButtons.setButtonActive("value", false);
-                    this.sudokuButtons.setButtonActive("notes1", false);
-                    this.sudokuButtons.setButtonActive("notes2", true);
+                    this.sudokuButtons.setEntryMode("notes2");
                 }
                 break;
             case "undo":

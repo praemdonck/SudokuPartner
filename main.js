@@ -71,10 +71,12 @@ $(document).ready(function(){
     // Sizes the board and the buttons panel so the whole game fits the window
     // without scrolling. Layout direction comes from the orientation media
     // query in styles.css. On touch devices the board may grow as large as the
-    // screen allows, and the buttons get taller to use the space left over.
-    const PANEL_MIN_WIDTH = 280;         // buttons panel width in landscape
-    const PANEL_MAX_WIDTH = 400;
-    const PANEL_MAX_TOUCH_HEIGHT = 360;  // stop stretching the buttons here
+    // screen allows. The buttons use the space left over, up to about square.
+    const PANEL_MIN_WIDTH = 220;         // buttons panel width in landscape
+    const PANEL_MAX_WIDTH = 320;
+    const PANEL_MAX_TOUCH_WIDTH = 400;
+    const PANEL_MAX_TALL = 1.2;          // panel height / width, square buttons
+    const PANEL_MAX_WIDE = 1.6;          // panel width / height in portrait
     const MIN_BOARD = 200;
     const MAX_BOARD = 700;               // not applied on touch devices
 
@@ -88,7 +90,6 @@ $(document).ready(function(){
         const maxBoard = touch ? Infinity : MAX_BOARD;
         const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--gap"));
         const body = getComputedStyle(document.body);
-        const panel = sudokuButtons.buttons;
 
         // Space for board and panel, without the gaps around them.
         // clientWidth/Height exclude scrollbars; body's margin and padding
@@ -105,23 +106,20 @@ $(document).ready(function(){
         if (landscape) {
             // Give the board the full height if it can, the panel gets the rest
             const restW = availW - gap;
-            panelWidth = Math.max(PANEL_MIN_WIDTH, Math.min(PANEL_MAX_WIDTH, restW - availH));
+            const maxPanel = touch ? PANEL_MAX_TOUCH_WIDTH : PANEL_MAX_WIDTH;
+            panelWidth = Math.max(PANEL_MIN_WIDTH, Math.min(maxPanel, restW - availH));
             size = limitBoard(Math.min(restW - panelWidth, availH));
             panelSpace = size;
         }
         else {
-            // The panel's height depends on its width, so measure it at the
-            // widest it can be, then fit the board into what is left
-            panel.css({width: Math.min(availW, maxBoard), minHeight: ""});
-            size = limitBoard(Math.min(availW, availH - gap - panel.outerHeight()));
-            panelWidth = size;
-            panelSpace = availH - gap - size;
+            // Keep room for the panel at its lowest, the board gets the rest
+            const panelHeight = sudokuButtons.resize(Math.min(availW, maxBoard));
+            size = limitBoard(Math.min(availW, availH - gap - panelHeight));
+            panelSpace = Math.max(panelHeight, availH - gap - size);
+            panelWidth = Math.min(size, panelSpace * PANEL_MAX_WIDE);
         }
 
-        panel.css({
-            width: panelWidth,
-            minHeight: touch ? Math.min(panelSpace, PANEL_MAX_TOUCH_HEIGHT) : "",
-        });
+        sudokuButtons.resize(panelWidth, Math.min(panelSpace, panelWidth * PANEL_MAX_TALL));
         sudokuBoard.resize(size);
         sudokuController.updateBoard();
     }

@@ -1,63 +1,80 @@
 import { debugLog, debugText } from './debug.js';
+import { ICONS } from './icons.js';
 
 class SudokuButtons {
 
-    constructor(width = 400) {
+    // Buttons in reading order, as [id, tooltip, CSS class]. The panel is a
+    // grid: a 3x3 number pad with the entry modes in a column to its right,
+    // then two rows of actions. Ids 1-9 show the digit, the rest an icon.
+    static BUTTONS = [
+        ["1", "1", "btn-num"], ["2", "2", "btn-num"], ["3", "3", "btn-num"],
+        ["value",  "Value (V)",           "btn-icon"],
+        ["4", "4", "btn-num"], ["5", "5", "btn-num"], ["6", "6", "btn-num"],
+        ["notes1", "Notes 1 (N)",         "btn-icon"],
+        ["7", "7", "btn-num"], ["8", "8", "btn-num"], ["9", "9", "btn-num"],
+        ["notes2", "Notes 2 (M)",         "btn-icon"],
+        ["x",      "X",                   "btn-icon"],
+        ["erase",  "Erase (E)",           "btn-icon btn-erase"],
+        ["color",  "Color",               "btn-icon"],
+        ["undo",   "Undo (Ctrl+Z)",       "btn-icon btn-fifth"],
+        ["redo",   "Redo (Ctrl+Y)",       "btn-icon btn-fifth"],
+        ["clear",  "Clear selection",     "btn-icon btn-fifth"],
+        ["select", "Select multiple (S)", "btn-icon btn-fifth"],
+        ["menu",   "Main Menu",           "btn-icon btn-fifth"],
+    ];
+
+    static ENTRY_MODES = ["value", "notes1", "notes2"];
+
+    constructor(width = 320) {
         // Look and layout come from the .panel / .btn* classes in styles.css
         this.buttons = $("<div></div>");
         $(this.buttons).addClass("panel buttons-panel");
         $(this.buttons).css("width", width);
 
-        // [label, id, row]. "Main Menu" gets the "menu" style.
-        const ctrlButtons = [["Clear",         "clear",   1],
-                             ["Select",        "select",  1],
-                             ["Erase",         "erase",   1],
-                             ["X",             "x",       1],
-                             ["Color",         "color",   1],
-                             ["Value",         "value",   2],
-                             ["Notes 1",       "notes1",  2],
-                             ["Notes 2",       "notes2",  2],
-                             ["Undo",          "undo",    3],
-                             ["Redo",          "redo",    3],
-                             ["Main Menu",     "menu",    3],
-                            ];
-
         this.buttonsMap = new Map();
-        const rows = new Map();
 
-        for (const btn of ctrlButtons) {
-            if (!rows.has(btn[2])) {
-                const row = $("<div></div>").addClass("btn-row");
-                rows.set(btn[2], row);
-                $(this.buttons).append(row);
+        for (const [id, label, cssClass] of SudokuButtons.BUTTONS) {
+            const button = $("<button type='button'></button>");
+            $(button).addClass("btn " + cssClass);
+            if (id in ICONS) {
+                $(button).html(ICONS[id]);
+                $(button).attr({title: label, "aria-label": label});
             }
-            const button = $("<button></button>");
-            $(button).addClass("btn");
-            if (btn[1] === "menu")
-                $(button).addClass("btn-menu");
-            $(button).text(btn[0]);
-            $(button).click(() => this.buttonClickHandler(btn[1]));
-            $(rows.get(btn[2])).append(button);
-            this.buttonsMap.set(btn[1], button);
+            else {
+                $(button).append($("<span></span>").text(id));
+            }
+            $(button).click(() => this.buttonClickHandler(id));
+            $(this.buttons).append(button);
+            this.buttonsMap.set(id, button);
         }
 
-        const numButtons = $("<div></div>").addClass("btn-row num-row");
-
-        for (let i = 1; i <= 9; i++) {
-            const button = $("<button></button>");
-            $(button).addClass("btn btn-num");
-            $(button).text(i);
-            $(button).click(() => this.buttonClickHandler(i.toString()));
-            $(numButtons).append(button);
-            this.buttonsMap.set(i.toString(), button);
-        }
-
-        $(this.buttons).append(numButtons);
+        this.setEntryMode("value");
+        this.setButtonActive("select", false);
 
         $("body").on({
             keydown:  (evt) => {this.keyPressHandler(evt);},
         });
 
+    }
+
+    // Sets the panel's width and minimum height in pixels and scales digits
+    // and icons to the resulting button size. Returns the panel's height.
+    resize(width, minHeight = 0) {
+        const panel = this.buttons[0];
+        // Drop the old size first so it can't hold the buttons open
+        panel.style.removeProperty("--btn-size");
+        $(this.buttons).css({width: width, minHeight: minHeight});
+        const button = this.buttonsMap.get("1")[0];
+        panel.style.setProperty("--btn-size", Math.min(button.offsetWidth, button.offsetHeight) + "px");
+        return panel.offsetHeight;
+    }
+
+    // Highlights the entry mode ("value", "notes1" or "notes2"). styles.css
+    // uses data-mode to draw the number buttons the way the mode enters them.
+    setEntryMode(mode) {
+        for (const id of SudokuButtons.ENTRY_MODES)
+            this.setButtonActive(id, id === mode);
+        $(this.buttons).attr("data-mode", mode);
     }
 
     // Highlights a toggle button (Select, Value, Notes) as switched on
@@ -66,7 +83,7 @@ class SudokuButtons {
             console.warn("Invalid button: " + button);
             return;
         }
-        $(this.buttonsMap.get(button)).toggleClass("active", active);
+        $(this.buttonsMap.get(button)).toggleClass("active", active).attr("aria-pressed", active);
     }
 
     setButtonEnabled(button, enabled) {

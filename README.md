@@ -56,6 +56,24 @@ The board and buttons resize to fill the screen in both portrait and landscape. 
 
 The board highlights the selected cells, their row, column and box, and any other cells (or notes) with the same value as the selected cell.
 
+### Buttons
+
+The number pad sits next to a column of entry modes, with the other actions below. Hover over an icon to see its name.
+
+| Icon | Button |
+|------|--------|
+| Cell with a large `9` | **Value** mode |
+| Cell with `1 2 3` in the corners | **Notes 1** mode |
+| Cell with a small `12` | **Notes 2** mode |
+| Backspace key | **Erase** |
+| Curved arrows | **Undo** and **Redo** |
+| Dashed square with a cross | **Clear** |
+| Grid with filled cells | **Select** |
+| House | **Main Menu** |
+| Cross, color wheel | **X** and **Color** (not implemented yet) |
+
+The numbers on the pad change with the mode: large for Value, small and spread left, middle and right for Notes 1, small and centered for Notes 2.
+
 ### Entering numbers
 
 | Mode | What a number does |
@@ -106,6 +124,7 @@ modules/
   sudoku_store.js          SudokuStore: saved puzzle list in localStorage, plus the built-in puzzles
   sudoku_board.js          SudokuBoard: draws the 9×9 grid, handles mouse/touch selection
   sudoku_buttons.js        SudokuButtons: control and number buttons, keyboard input
+  icons.js                 SVG icons for the game buttons
   sudoku_controller.js     SudokuController: game state, input modes, highlighting
   sudoku_map.js            SudokuMap: grid index helpers and a backtracking solver
   Cell.js                  Cell model and the CellMode enum
