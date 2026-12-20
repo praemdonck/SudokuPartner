@@ -2,7 +2,9 @@
 <html lang="en-US">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- No pinch zoom on phones and tablets (iOS ignores this part, see main.js).
+         viewport-fit=cover uses the whole screen; styles.css pads around notches. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
     <title>Sudoku</title>
 
     <!-- Installable web app: manifest, icons and the service worker (registered in main.js) -->

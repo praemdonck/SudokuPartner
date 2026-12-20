@@ -13,7 +13,7 @@ class SudokuBoard {
         $(this.board).attr("id", "sudokuBoard");
 
         $(this.board).css("position", "relative");
-        $(this.board).css("margin", 20);
+        $(this.board).css("margin", "var(--gap)");
         $(this.board).css("border", this.mainBorderWidth+"px solid black");
         $(this.board).css("box-sizing", "border-box");
 

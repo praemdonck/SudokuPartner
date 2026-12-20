@@ -42,6 +42,10 @@ Browsers only allow service workers, and so installing, on `https://` sites or o
 
 When a puzzle loads, the built-in solver works out the solution. Any value you enter that doesn't match it is highlighted in red.
 
+### On phones and tablets
+
+The board and buttons resize to fill the screen in both portrait and landscape. Pinch and double-tap zoom are turned off so the game doesn't shift while you play.
+
 ### Selecting cells
 
 - **Click or tap** a cell to select it. Click it again to deselect it.

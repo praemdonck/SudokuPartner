@@ -13,6 +13,11 @@ if ("serviceWorker" in navigator) {
         .catch((e) => console.warn("Service worker registration failed: " + e));
 }
 
+// iOS ignores user-scalable=no in the viewport tag. Cancelling Safari's own
+// gesture events blocks pinch zoom there; other browsers don't have them.
+for (const type of ["gesturestart", "gesturechange"])
+    document.addEventListener(type, (evt) => evt.preventDefault(), {passive: false});
+
 $(document).ready(function(){
 
     setDebug(DEBUG);
@@ -63,46 +68,61 @@ $(document).ready(function(){
         fitGameToWindow();
     }
 
-    // Sizes the board (and in portrait the buttons panel) so the whole game
-    // fits the window without scrolling. Layout direction comes from the
-    // orientation media query in styles.css.
-    const MARGIN = 20;           // board and panel margin
-    const PANEL_WIDTH = 400;     // buttons panel width in landscape
+    // Sizes the board and the buttons panel so the whole game fits the window
+    // without scrolling. Layout direction comes from the orientation media
+    // query in styles.css. On touch devices the board may grow as large as the
+    // screen allows, and the buttons get taller to use the space left over.
+    const PANEL_MIN_WIDTH = 280;         // buttons panel width in landscape
+    const PANEL_MAX_WIDTH = 400;
+    const PANEL_MAX_TOUCH_HEIGHT = 360;  // stop stretching the buttons here
     const MIN_BOARD = 200;
-    const MAX_BOARD = 700;
+    const MAX_BOARD = 700;               // not applied on touch devices
 
     function fitGameToWindow() {
         const area = gameArea[0];
         if (area.style.display === "none")
             return;
 
-        // clientWidth/Height exclude scrollbars; the 8px is body's bottom/right margin
-        const viewW = document.documentElement.clientWidth - 8;
-        const viewH = document.documentElement.clientHeight - 8;
-        const top = area.getBoundingClientRect().top + window.scrollY;
+        const landscape = window.matchMedia("(orientation: landscape)").matches;
+        const touch = window.matchMedia("(pointer: coarse)").matches;
+        const maxBoard = touch ? Infinity : MAX_BOARD;
+        const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--gap"));
+        const body = getComputedStyle(document.body);
         const panel = sudokuButtons.buttons;
-        let size;
 
-        if (window.matchMedia("(orientation: landscape)").matches) {
-            panel.css("width", PANEL_WIDTH);
-            const availW = viewW - area.offsetLeft - 2 * MARGIN - PANEL_WIDTH - MARGIN;
-            const availH = viewH - top - 2 * MARGIN;
-            size = Math.min(availW, availH);
+        // Space for board and panel, without the gaps around them.
+        // clientWidth/Height exclude scrollbars; body's margin and padding
+        // (notches) are already part of the area's position at the top left.
+        const availW = document.documentElement.clientWidth - area.offsetLeft
+            - parseFloat(body.marginRight) - parseFloat(body.paddingRight) - 2 * gap;
+        const availH = document.documentElement.clientHeight
+            - (area.getBoundingClientRect().top + window.scrollY)
+            - parseFloat(body.marginBottom) - parseFloat(body.paddingBottom) - 2 * gap;
+
+        const limitBoard = (size) => Math.floor(Math.max(MIN_BOARD, Math.min(maxBoard, size)));
+        let size, panelWidth, panelSpace;
+
+        if (landscape) {
+            // Give the board the full height if it can, the panel gets the rest
+            const restW = availW - gap;
+            panelWidth = Math.max(PANEL_MIN_WIDTH, Math.min(PANEL_MAX_WIDTH, restW - availH));
+            size = limitBoard(Math.min(restW - panelWidth, availH));
+            panelSpace = size;
         }
         else {
-            const availW = viewW - area.offsetLeft - 2 * MARGIN;
             // The panel's height depends on its width, so measure it at the
             // widest it can be, then fit the board into what is left
-            panel.css("width", Math.min(availW, MAX_BOARD));
-            const panelH = panel.outerHeight() + MARGIN;
-            const availH = viewH - top - 2 * MARGIN - panelH;
-            size = Math.min(availW, availH);
+            panel.css({width: Math.min(availW, maxBoard), minHeight: ""});
+            size = limitBoard(Math.min(availW, availH - gap - panel.outerHeight()));
+            panelWidth = size;
+            panelSpace = availH - gap - size;
         }
 
-        size = Math.floor(Math.max(MIN_BOARD, Math.min(MAX_BOARD, size)));
+        panel.css({
+            width: panelWidth,
+            minHeight: touch ? Math.min(panelSpace, PANEL_MAX_TOUCH_HEIGHT) : "",
+        });
         sudokuBoard.resize(size);
-        if (!window.matchMedia("(orientation: landscape)").matches)
-            panel.css("width", size);
         sudokuController.updateBoard();
     }
 

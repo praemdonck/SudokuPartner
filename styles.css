@@ -47,12 +47,17 @@
   --accent-faint: #eef9f7;
   --ink: #1d3b38;
   --ink-soft: #5b7673;
+  /* Space around the board and panels, also read by fitGameToWindow() */
+  --gap: 20px;
 }
 
 body {
   font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
   color: var(--ink);
   background: #f6fbfa;
+  /* Stay clear of notches and the home indicator (0 on other screens) */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+           env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
 /* Debug output from the input handlers: keep it visible but quiet */
@@ -64,7 +69,7 @@ body {
 
 .panel {
   box-sizing: border-box;
-  margin: 20px;
+  margin: var(--gap);
   padding: 14px;
   display: grid;
   gap: 10px;
@@ -75,6 +80,10 @@ body {
 }
 
 /* Main menu */
+.main-menu {
+  max-width: calc(100% - 2 * var(--gap));
+}
+
 .menu-title {
   margin: 0 0 4px;
   font-size: 28px;
@@ -241,7 +250,49 @@ body {
   }
 
   .game-area > .buttons-panel {
-    margin-top: 20px;
+    margin-top: var(--gap);
     margin-left: 0;
+  }
+}
+
+/* Phones and tablets: no zooming and as little empty space as possible */
+@media (pointer: coarse) {
+  :root {
+    --gap: 8px;
+  }
+
+  html {
+    /* Scrolling only: no pinch or double-tap zoom */
+    touch-action: pan-x pan-y;
+  }
+
+  body {
+    margin: 0;
+  }
+
+  .main-menu {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .game-area {
+    align-items: center;
+  }
+}
+
+@media (pointer: coarse) and (orientation: landscape) {
+  .game-area {
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  /* The panel is narrow here, so put the numbers on two rows */
+  .buttons-panel {
+    grid-template-rows: 1fr 1fr 1fr 2fr;
+  }
+
+  .num-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
   }
 }
