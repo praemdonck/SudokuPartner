@@ -341,3 +341,15 @@ body {
     padding: 8px;
   }
 }
+
+/* iOS blurs a strip below the status bar in apps opened from the Home Screen,
+   and pages can't turn that off (https://bugs.webkit.org/show_bug.cgi?id=301994).
+   Start below the strip. Only iOS supports -webkit-touch-callout, and iPhones
+   have no status bar in landscape. */
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) and (orientation: portrait) {
+    body {
+      padding-top: calc(env(safe-area-inset-top) + 24px);
+    }
+  }
+}
