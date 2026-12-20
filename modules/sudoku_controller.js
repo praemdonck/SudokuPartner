@@ -467,7 +467,7 @@ class SudokuController {
                 this.sudokuCells[cell].cellMode === CellMode.STARTING_CELL ||
                 this.sudokuCells[cell].cellMode === CellMode.SET) {
                 const value = this.sudokuCells[cell].value === 0 ? "" : this.sudokuCells[cell].value;
-                this.sudokuBoard.setCellValue(cell, value);  
+                this.sudokuBoard.setCellValue(cell, value, this.sudokuCells[cell].cellMode === CellMode.SET);
             }
             else if (this.sudokuCells[cell].cellMode === CellMode.NOTES) {
                 this.sudokuBoard.setCellNotes(cell, this.sudokuCells[cell].notes1, this.sudokuCells[cell].notes2);

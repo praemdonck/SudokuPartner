@@ -40,7 +40,7 @@ Browsers only allow service workers, and so installing, on `https://` sites or o
 4. Select cells and enter numbers with the on-screen buttons or the keyboard.
 5. Click **Main Menu** to go back.
 
-When a puzzle loads, the built-in solver works out the solution. Any value you enter that doesn't match it is highlighted in red.
+When a puzzle loads, the built-in solver works out the solution. Any value you enter that doesn't match it is highlighted in red. Starting numbers are black and the numbers you enter are dark teal.
 
 ### On phones and tablets
 
@@ -82,7 +82,7 @@ The numbers on the pad change with the mode: large for Value, small and spread l
 | **Notes 1** | Toggles a note, shown as small digits in sorted order: the first three on the top row, the next three on the bottom row, and the middle row only once there are more than six. |
 | **Notes 2** | Toggles a note, shown as a single line of digits (e.g. `1479`) in the middle of the cell. |
 
-Notes 1 and Notes 2 are kept separately, so a cell can have both. Switching mode doesn't change existing notes. In a cell with both, the Notes 2 line stays in the middle in bold teal, and the Notes 1 digits are split between the top and bottom rows.
+Notes 1 and Notes 2 are kept separately, so a cell can have both. Switching mode doesn't change existing notes. In a cell with both, the Notes 2 line stays in the middle in bold, and the Notes 1 digits are split between the top and bottom rows.
 
 If every selected empty cell already has the note (of the current mode's type), pressing the number removes it from all of them. Otherwise it adds it to all of them. Starting (given) cells can't be changed.
 

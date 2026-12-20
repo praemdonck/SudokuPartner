@@ -193,14 +193,16 @@ class SudokuBoard {
     }
 
 
-    setCellValue(cell, value) {
+    // userValue: the value was entered by the player (shown in teal, see
+    // .cell-user in styles.css) rather than given by the puzzle
+    setCellValue(cell, value, userValue = false) {
         if (cell < 0 || cell > 80) {
             console.warn("Invalid cell number: " + cell);
             return;
         }
         this.cellsArray[cell].empty();
         $(this.cellsArray[cell]).css("font-size", "");
-        $(this.cellsArray[cell]).text(value);
+        $(this.cellsArray[cell]).text(value).toggleClass("cell-user", userValue);
     }
 
     setCellBackgroundColor(cell, color) {
@@ -226,7 +228,7 @@ class SudokuBoard {
 
         const cellDiv = this.cellsArray[cell];
         cellDiv.empty();
-        $(cellDiv).css("font-size", "");
+        $(cellDiv).css("font-size", "").removeClass("cell-user");
 
         const padding = 3;
         const inner = cellDiv.width() - 2 * padding;
