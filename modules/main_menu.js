@@ -12,31 +12,29 @@ class MainMenu {
 
         $(this.menu).append($("<h1></h1>").addClass("menu-title").text("Sudoku"));
 
-        const button1 = $("<button></button>");
-        $(button1).addClass("btn btn-primary btn-large");
-        $(button1).text("Start Game");
-        $(button1).click(() => this.buttonClickHandler("start"));
-        $(this.menu).append(button1);
+        this.startButton = $("<button></button>");
+        $(this.startButton).addClass("btn btn-primary btn-large");
+        $(this.startButton).click(() => this.buttonClickHandler("start"));
 
-        // Puzzle picker: dropdown with the saved sudokus (see sudoku_store.js) + Load
+        this.restartButton = $("<button></button>");
+        $(this.restartButton).addClass("btn");
+        $(this.restartButton).text("Restart Game");
+        $(this.restartButton).click(() => this.buttonClickHandler("restart"));
+
+        $(this.menu).append(this.startButton, this.restartButton);
+        this.setGameInProgress(false);
+
+        // Puzzle picker: dropdown with the saved sudokus (see sudoku_store.js).
+        // Choosing one loads it.
         $(this.menu).append($("<h2></h2>").addClass("menu-heading").text("Choose a puzzle"));
 
         this.select = $("<select></select>");
         $(this.select).addClass("field");
         this.refreshSudokuList();
 
-        const button2 = $("<button></button>");
-        $(button2).addClass("btn");
-        $(button2).text("Load Game");
-        $(button2).click(() => this.buttonClickHandler("load"));
-
-        $(this.menu).append($("<div></div>").addClass("menu-row").append(this.select, button2));
-
-        $(this.select).change(function() {
-            const selectedDifficulty = $(this).val();
-            debugText("#logParagraph2", "Selected difficulty:" + selectedDifficulty);
-            debugLog("Selected difficulty:" + selectedDifficulty);
-        });
+        $(this.select).attr("aria-label", "Choose a puzzle");
+        $(this.select).change(() => this.buttonClickHandler("load"));
+        $(this.menu).append(this.select);
 
         // Controls to save a new sudoku
         const nameInput = $("<input>");
@@ -61,7 +59,9 @@ class MainMenu {
                 return;
             }
             this.refreshSudokuList();
-            $(this.select).val(puzzle); // Select the sudoku just saved
+            // Open the sudoku just saved
+            this.setSelectedSudoku(puzzle);
+            this.buttonClickHandler("load");
             $(nameInput).val("");
             $(puzzleInput).val("");
         });
@@ -130,6 +130,23 @@ class MainMenu {
             const option = $("<option></option>").val(opt.value).text(opt.text);
             $(this.select).append(option);
         }
+    }
+
+    // With a game in progress it can be continued or restarted
+    setGameInProgress(inProgress) {
+        $(this.startButton).text(inProgress ? "Continue Game" : "Start Game");
+        $(this.restartButton).prop("disabled", !inProgress);
+    }
+
+    // Shows a puzzle in the dropdown, without loading it. The dropdown is left
+    // blank if the puzzle is not in the list.
+    setSelectedSudoku(puzzle) {
+        $(this.select).val(puzzle);
+    }
+
+    // Name of a puzzle in the dropdown, or undefined if it is not in the list
+    getSudokuName(puzzle) {
+        return $(this.select).children().toArray().find((option) => option.value === puzzle)?.text;
     }
 
     getSelectedSudoku() {

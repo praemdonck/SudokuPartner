@@ -208,6 +208,12 @@ class SudokuController {
         debugText("#logParagraph2", "menuCallBack default handler");
     }
 
+    // Called after every change to the puzzle, cells or undo history.
+    // Replaced by main.js to save the game.
+    gameChangedCallback = () => {
+        debugLog("gameChangedCallback default handler");
+    }
+
     handleNumberInput(number) {
         number = parseInt(number);
         debugLog("handleInput number " + number);
@@ -297,6 +303,7 @@ class SudokuController {
             this.undoStack.push(changes);
             this.redoStack = [];
             this.updateUndoRedoButtons();
+            this.gameChangedCallback();
         }
     }
 
@@ -307,6 +314,7 @@ class SudokuController {
         changes.forEach(change => this.setCellState(change.cellIndex, change.before));
         this.redoStack.push(changes);
         this.updateUndoRedoButtons();
+        this.gameChangedCallback();
         this.updateBoard();
     }
 
@@ -317,6 +325,7 @@ class SudokuController {
         changes.forEach(change => this.setCellState(change.cellIndex, change.after));
         this.undoStack.push(changes);
         this.updateUndoRedoButtons();
+        this.gameChangedCallback();
         this.updateBoard();
     }
 
@@ -474,8 +483,31 @@ class SudokuController {
             }
         }
     }
+
+    // Starts a puzzle from scratch
     loadGame(sudokuString)
     {
+        this.setPuzzle(sudokuString);
+        this.updateBoard();
+        this.gameChangedCallback();
+    }
+
+    // Removes everything the player did in the current puzzle
+    restartGame()
+    {
+        this.loadGame(this.puzzle);
+    }
+
+    // True if the player has entered (or undone) anything
+    hasProgress()
+    {
+        return this.undoStack.length > 0 || this.redoStack.length > 0;
+    }
+
+    // Resets cells, selection and history to the start of a puzzle
+    setPuzzle(sudokuString)
+    {
+        this.puzzle = sudokuString;
         this.sudokuSolution = SudokuMap.sudokuStringToArray(sudokuString);
         this.solutionAvailable = SudokuMap.solveSudoku(this.sudokuSolution) === -1;
         this.selectedCellsSet.clear();
@@ -494,7 +526,81 @@ class SudokuController {
         }
 
         this.clearHistory();
+    }
+
+    // ---- Saving and restoring ----
+
+    // The game as plain data that can be stored as JSON. The cell modes are
+    // left out because they follow from the puzzle, values and notes.
+    getGameState()
+    {
+        const packCell = (state) => ({value: state.value,
+                                      notes1: [...state.notes1], notes2: [...state.notes2]});
+        const packHistory = (stack) => stack.map(changes => changes.map(change => (
+            {cellIndex: change.cellIndex, before: packCell(change.before), after: packCell(change.after)})));
+
+        return {
+            puzzle: this.puzzle,
+            cells: this.sudokuCells.map(packCell),
+            undo: packHistory(this.undoStack),
+            redo: packHistory(this.redoStack),
+        };
+    }
+
+    // Continues a game saved with getGameState(). Returns false and leaves the
+    // current game alone if the saved data is not valid.
+    restoreGame(saved)
+    {
+        const check = (ok, what) => {
+            if (!ok)
+                throw new Error("invalid " + what);
+        };
+        const isDigit = (n) => Number.isInteger(n) && n >= 1 && n <= 9;
+        const unpackNotes = (notes) => {
+            check(Array.isArray(notes) && notes.every(isDigit), "notes");
+            return new Set(notes);
+        };
+        const unpackCell = (cell) => {
+            check(cell.value === 0 || isDigit(cell.value), "value");
+            const notes1 = unpackNotes(cell.notes1);
+            const notes2 = unpackNotes(cell.notes2);
+            let cellMode = CellMode.EMPTY;
+            if (cell.value !== 0)
+                cellMode = CellMode.SET;
+            else if (notes1.size > 0 || notes2.size > 0)
+                cellMode = CellMode.NOTES;
+            return {value: cell.value, cellMode, notes1, notes2};
+        };
+        const unpackHistory = (stack) => stack.map(changes => changes.map(change => {
+            // Also rejects indexes outside the puzzle
+            check(saved.puzzle[change.cellIndex] === "0", "cell index");
+            return {cellIndex: change.cellIndex,
+                    before: unpackCell(change.before), after: unpackCell(change.after)};
+        }));
+
+        // Read everything before changing the current game
+        let cells, undoStack, redoStack;
+        try {
+            check(/^[0-9]{81}$/.test(saved.puzzle), "puzzle");
+            check(Array.isArray(saved.cells) && saved.cells.length === 81, "cells");
+            cells = saved.cells.map(unpackCell);
+            undoStack = unpackHistory(saved.undo);
+            redoStack = unpackHistory(saved.redo);
+        } catch (e) {
+            console.warn("Could not restore the saved game: " + e);
+            return false;
+        }
+
+        this.setPuzzle(saved.puzzle);
+        cells.forEach((state, i) => {
+            if (this.sudokuCells[i].cellMode !== CellMode.STARTING_CELL)
+                this.setCellState(i, state);
+        });
+        this.undoStack = undoStack;
+        this.redoStack = redoStack;
+        this.updateUndoRedoButtons();
         this.updateBoard();
+        return true;
     }
 }
 

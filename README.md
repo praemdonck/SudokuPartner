@@ -35,12 +35,18 @@ Browsers only allow service workers, and so installing, on `https://` sites or o
 ## How to play
 
 1. The app opens on the **main menu**.
-2. Pick a puzzle from the dropdown and click **Load Game**. (Sudoku 12 is loaded by default.)
-3. Click **Start Game** to switch to the board.
+2. Pick a puzzle from the dropdown. It loads right away. (The puzzle you played last is already loaded, or Sudoku 12 the first time.)
+3. Click **Start Game** (or **Continue Game**) to switch to the board.
 4. Select cells and enter numbers with the on-screen buttons or the keyboard.
 5. Click **Main Menu** to go back.
 
 When a puzzle loads, the built-in solver works out the solution. Any value you enter that doesn't match it is highlighted in red. Starting numbers are black and the numbers you enter are dark teal.
+
+### Saving and restarting
+
+The game is saved after every move: the puzzle, your numbers and notes, and the undo/redo history. After a reload, or closing and reopening the app, click **Continue Game** to go on where you left off. Every puzzle has its own saved game, so you can pick another one and come back later. Saved games are kept in that browser's `localStorage` under `sudoku.game.` plus the puzzle's 81 digits, and `sudoku.currentPuzzle` remembers which puzzle was open.
+
+**Restart Game** on the main menu deletes your numbers, notes and undo history and starts the open puzzle again, after asking you to confirm. Other puzzles are not affected.
 
 ### On phones and tablets
 
@@ -90,7 +96,7 @@ If every selected empty cell already has the note (of the current mode's type), 
 
 ### Undo and redo
 
-**Undo** reverts your last value or note entry, or your last **Erase**. Press it repeatedly to step further back. **Redo** brings back what you undid. As soon as you enter a new value or note (or erase) after undoing, the undone steps are dropped and Redo is disabled. Loading a puzzle clears the history. Each button is greyed out when there is nothing to undo or redo.
+**Undo** reverts your last value or note entry, or your last **Erase**. Press it repeatedly to step further back. **Redo** brings back what you undid. As soon as you enter a new value or note (or erase) after undoing, the undone steps are dropped and Redo is disabled. Each puzzle keeps its own history. Each button is greyed out when there is nothing to undo or redo.
 
 ### Keyboard shortcuts
 
@@ -120,8 +126,8 @@ icons/                     App icons (192 and 512 px, Apple touch icon, favicon)
 styles.css                 Cell, note, menu and button styling (teal theme)
 main.js                    Entry point: registers the service worker, creates the components, wires callbacks, switches views
 modules/
-  main_menu.js             MainMenu: Start/Load buttons, puzzle dropdown, Save Sudoku form
-  sudoku_store.js          SudokuStore: saved puzzle list in localStorage, plus the built-in puzzles
+  main_menu.js             MainMenu: Start/Continue and Restart buttons, puzzle dropdown, Save Sudoku form
+  sudoku_store.js          SudokuStore: saved puzzle list in localStorage, plus the built-in puzzles; GameStore: the games in progress
   sudoku_board.js          SudokuBoard: draws the 9×9 grid, handles mouse/touch selection
   sudoku_buttons.js        SudokuButtons: control and number buttons, keyboard input
   icons.js                 SVG icons for the game buttons
@@ -146,7 +152,7 @@ A puzzle is an 81-character string read row by row, with `0` for an empty cell:
 863100207020070800507802090008200079706000528290780300080627401672010980000008762
 ```
 
-To add a puzzle, type a name and its 81-digit string into the main menu and click **Save Sudoku**. Saved puzzles are kept in the browser's `localStorage` under the key `sudoku.savedGames`, so they last across reloads but stay in that one browser and are lost if you clear its site data. The built-in puzzles in [modules/sudoku_store.js](modules/sudoku_store.js) are used the first time the app runs, or if the stored list is missing or corrupted.
+To add a puzzle, type a name and its 81-digit string into the main menu and click **Save Sudoku**, which also opens it. Saved puzzles are kept in the browser's `localStorage` under the key `sudoku.savedGames`, so they last across reloads but stay in that one browser and are lost if you clear its site data. The built-in puzzles in [modules/sudoku_store.js](modules/sudoku_store.js) are used the first time the app runs, or if the stored list is missing or corrupted.
 
 ### Solver
 

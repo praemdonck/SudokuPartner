@@ -5,6 +5,7 @@ import { SudokuController } from './modules/sudoku_controller.js';
 import { MainMenu } from './modules/main_menu.js';
 
 import { SudokuMap } from './modules/sudoku_map.js';
+import { GameStore } from './modules/sudoku_store.js';
 
 // Service worker for installing the app and playing offline.
 // Browsers only allow it over https or on localhost.
@@ -28,8 +29,18 @@ $(document).ready(function(){
     const mainMenu = new MainMenu(400);
 
     const sudokuString =  "863100207020070800507802090008200079706000528290780300080627401672010980000008762";
-    sudokuController.loadGame(sudokuString);
 
+    // Save after every change. A puzzle without progress needs no saved game.
+    sudokuController.gameChangedCallback = () => {
+        if (sudokuController.hasProgress())
+            GameStore.save(sudokuController.getGameState());
+        else
+            GameStore.remove(sudokuController.puzzle);
+    };
+
+    // Go on with the puzzle that was open last
+    openPuzzle(GameStore.loadCurrentPuzzle() ?? sudokuString);
+    mainMenu.setSelectedSudoku(sudokuController.puzzle);
 
     $("body").append(mainMenu.menu);
     // Board and buttons share a container that styles.css lays out side by
@@ -53,11 +64,29 @@ $(document).ready(function(){
         if (buttonId === "load")
         {
             debugText("#logParagraph2", "Button clicked (main.js) " + buttonId);
-            sudokuController.loadGame(mainMenu.getSelectedSudoku())
+            openPuzzle(mainMenu.getSelectedSudoku());
+            mainMenu.setGameInProgress(sudokuController.hasProgress());
+        }
+        if (buttonId === "restart")
+        {
+            const name = mainMenu.getSudokuName(sudokuController.puzzle) ?? "this puzzle";
+            if (confirm("Restart " + name + "? Your numbers, notes and undo history will be deleted.")) {
+                sudokuController.restartGame();
+                displayGame();
+            }
         }
     }
 
+    // Opens a puzzle where the player left off, or from the start
+    function openPuzzle(puzzle) {
+        const savedGame = GameStore.load(puzzle);
+        if (savedGame?.puzzle !== puzzle || !sudokuController.restoreGame(savedGame))
+            sudokuController.loadGame(puzzle);
+        GameStore.saveCurrentPuzzle(puzzle);
+    }
+
     function displayMenu() {
+        mainMenu.setGameInProgress(sudokuController.hasProgress());
         mainMenu.menu[0].style.display = "grid";
         gameArea[0].style.display = "none";
     }

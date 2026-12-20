@@ -1,7 +1,12 @@
-// Stores the list of sudoku puzzles in the browser's localStorage.
+// Keeps the puzzle list (SudokuStore) and the games in progress (GameStore)
+// in the browser's localStorage.
+//
+// The puzzle list:
 // Each entry is {text: "Name shown in the menu", value: "81 digits, 0 = empty"}.
 
 const STORAGE_KEY = "sudoku.savedGames";
+const GAME_KEY_PREFIX = "sudoku.game.";           // + the puzzle's 81 digits
+const CURRENT_PUZZLE_KEY = "sudoku.currentPuzzle";
 
 // Used the first time the app runs, or if the stored list is missing or corrupted
 const DEFAULT_SUDOKUS = [
@@ -54,4 +59,55 @@ class SudokuStore {
     }
 }
 
-export { SudokuStore };
+// Games in progress, as returned by SudokuController.getGameState(). Every
+// puzzle has its own entry, stored under its 81 digits.
+class GameStore {
+    // Returns the saved state of a puzzle, or undefined if there is none. The
+    // content is checked by SudokuController.restoreGame().
+    static load(puzzle) {
+        try {
+            return JSON.parse(localStorage.getItem(GAME_KEY_PREFIX + puzzle)) ?? undefined;
+        } catch (e) {
+            console.warn("Could not read the saved game: " + e);
+            return undefined;
+        }
+    }
+
+    // Called after every move, so a failure only warns and the game goes on
+    static save(state) {
+        try {
+            localStorage.setItem(GAME_KEY_PREFIX + state.puzzle, JSON.stringify(state));
+        } catch (e) {
+            console.warn("Could not save the game: " + e);
+        }
+    }
+
+    static remove(puzzle) {
+        try {
+            localStorage.removeItem(GAME_KEY_PREFIX + puzzle);
+        } catch (e) {
+            console.warn("Could not delete the saved game: " + e);
+        }
+    }
+
+    // The puzzle that was open last, or undefined
+    static loadCurrentPuzzle() {
+        try {
+            const puzzle = localStorage.getItem(CURRENT_PUZZLE_KEY);
+            return /^[0-9]{81}$/.test(puzzle) ? puzzle : undefined;
+        } catch (e) {
+            console.warn("Could not read the current puzzle: " + e);
+            return undefined;
+        }
+    }
+
+    static saveCurrentPuzzle(puzzle) {
+        try {
+            localStorage.setItem(CURRENT_PUZZLE_KEY, puzzle);
+        } catch (e) {
+            console.warn("Could not save the current puzzle: " + e);
+        }
+    }
+}
+
+export { SudokuStore, GameStore };
