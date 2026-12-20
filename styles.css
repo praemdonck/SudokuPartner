@@ -207,15 +207,17 @@ body {
 }
 
 /* Game buttons panel: rows of four buttons (5 columns each), where Erase
-   takes two places, and a last row of five (4 columns each) */
+   takes two places, and a last row of five (4 columns each). All buttons but
+   Erase are square, so the panel's width decides its height. */
 .buttons-panel {
   grid-template-columns: repeat(20, 1fr);
-  grid-auto-rows: minmax(40px, 1fr);
   gap: 6px;
 }
 
 .buttons-panel > .btn {
   grid-column: span 5;
+  aspect-ratio: 1;
+  align-self: start;
   min-width: 0;
   padding: 0;
   display: flex;
@@ -226,6 +228,8 @@ body {
 
 .buttons-panel > .btn-erase {
   grid-column: span 10;
+  aspect-ratio: auto;
+  align-self: stretch;
 }
 
 .buttons-panel > .btn-fifth {
@@ -294,6 +298,11 @@ body {
   flex-direction: column;
   align-items: center;
   width: fit-content;
+}
+
+/* Sizes come from fitGameToWindow(); shrinking would upset its measuring */
+.game-area > * {
+  flex: none;
 }
 
 .game-area > .buttons-panel {

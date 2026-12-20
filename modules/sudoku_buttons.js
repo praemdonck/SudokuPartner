@@ -57,15 +57,20 @@ class SudokuButtons {
 
     }
 
-    // Sets the panel's width and minimum height in pixels and scales digits
-    // and icons to the resulting button size. Returns the panel's height.
-    resize(width, minHeight = 0) {
+    // Makes the panel as large as fits in maxWidth x maxHeight pixels and
+    // scales digits and icons to match. The buttons are square, so the height
+    // follows from the width. Returns the panel's height.
+    resize(maxWidth, maxHeight = Infinity) {
         const panel = this.buttons[0];
         // Drop the old size first so it can't hold the buttons open
         panel.style.removeProperty("--btn-size");
-        $(this.buttons).css({width: width, minHeight: minHeight});
-        const button = this.buttonsMap.get("1")[0];
-        panel.style.setProperty("--btn-size", Math.min(button.offsetWidth, button.offsetHeight) + "px");
+        $(this.buttons).css("width", maxWidth);
+        // Every pixel of width adds 1.2 to the height: 1/4 for each of the four
+        // rows of four buttons and 1/5 for the row of five
+        const excess = panel.offsetHeight - maxHeight;
+        if (excess > 0)
+            $(this.buttons).css("width", Math.floor(maxWidth - excess / 1.2));
+        panel.style.setProperty("--btn-size", this.buttonsMap.get("1")[0].offsetWidth + "px");
         return panel.offsetHeight;
     }
 
