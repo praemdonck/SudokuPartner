@@ -28,7 +28,6 @@ $(document).ready(function(){
     const sudokuController = new SudokuController(sudokuBoard, sudokuButtons);
     const mainMenu = new MainMenu(400);
 
-    const sudokuString =  "863100207020070800507802090008200079706000528290780300080627401672010980000008762";
 
     // Save after every change. A puzzle without progress needs no saved game.
     sudokuController.gameChangedCallback = () => {
@@ -38,8 +37,12 @@ $(document).ready(function(){
             GameStore.remove(sudokuController.puzzle);
     };
 
-    // Go on with the puzzle that was open last
-    openPuzzle(GameStore.loadCurrentPuzzle() ?? sudokuString);
+    // Go on with the puzzle that was open last. If it is no longer in the list,
+    // only do so when it has progress. Otherwise open the first in the list.
+    const lastPuzzle = GameStore.loadCurrentPuzzle();
+    const keepLast = lastPuzzle !== undefined &&
+        (mainMenu.getSudokuName(lastPuzzle) !== undefined || GameStore.load(lastPuzzle) !== undefined);
+    openPuzzle(keepLast ? lastPuzzle : mainMenu.getSelectedSudoku());
     mainMenu.setSelectedSudoku(sudokuController.puzzle);
 
     $("body").append(mainMenu.menu);

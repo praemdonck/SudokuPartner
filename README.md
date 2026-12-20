@@ -35,7 +35,7 @@ Browsers only allow service workers, and so installing, on `https://` sites or o
 ## How to play
 
 1. The app opens on the **main menu**.
-2. Pick a puzzle from the dropdown. It loads right away. (The puzzle you played last is already loaded, or Sudoku 12 the first time.)
+2. Pick a puzzle from the dropdown. It loads right away. (The puzzle you played last is already loaded, or the first one in the list when you start.)
 3. Click **Start Game** (or **Continue Game**) to switch to the board.
 4. Select cells and enter numbers with the on-screen buttons or the keyboard.
 5. Click **Main Menu** to go back.
@@ -149,7 +149,7 @@ Cells are numbered `0`–`80`, row by row. `SudokuMap` converts between cell num
 A puzzle is an 81-character string read row by row, with `0` for an empty cell:
 
 ```
-863100207020070800507802090008200079706000528290780300080627401672010980000008762
+400315087087000193100879050052730004038000510600050730000507600804000000200906001
 ```
 
 To add a puzzle, type a name and its 81-digit string into the main menu and click **Save Sudoku**, which also opens it. Saved puzzles are kept in the browser's `localStorage` under the key `sudoku.savedGames`, so they last across reloads but stay in that one browser and are lost if you clear its site data. The built-in puzzles in [modules/sudoku_store.js](modules/sudoku_store.js) are used the first time the app runs, or if the stored list is missing or corrupted.
